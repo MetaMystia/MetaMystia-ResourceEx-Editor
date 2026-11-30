@@ -825,6 +825,10 @@ export function validateResourcePackRules(
 		'标签',
 		(index) => data.eventNodes[index]?.debugLabel || `事件#${index + 1}`
 	);
+	// 游戏里事件和任务共用一张表，同名时只有先注册的生效。
+	const missionNodeLabels = new Set(
+		data.missionNodes.map((mission) => mission.label).filter(Boolean)
+	);
 	(data.eventNodes || []).forEach((event, i) => {
 		const displayName = event.debugLabel || `事件#${i + 1}`;
 		if (!event.label) {
@@ -832,6 +836,12 @@ export function validateResourcePackRules(
 				severity: 'error',
 				category: '事件节点',
 				message: `${displayName}的标签不能为空`,
+			});
+		} else if (missionNodeLabels.has(event.label)) {
+			issues.push({
+				severity: 'error',
+				category: '事件节点',
+				message: `${displayName}与任务节点的标签“${event.label}”重复`,
 			});
 		}
 
